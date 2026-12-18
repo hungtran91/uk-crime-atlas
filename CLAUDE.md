@@ -40,7 +40,7 @@ Public GitHub repo, deployed on Vercel Hobby.
 ## Maintenance
 - What runs by itself: Dependabot (Mondays: npm, pip, github-actions), CI on every pull request
   (.github/workflows/ci.yml: npm ci, npm test, npm run lint, pytest; no next build), a Vercel
-  preview per PR, and one routine (the new-archive check below).
+  preview per PR, and the data-refresh job below.
 - Reviewing a Dependabot PR, in this order:
   1. CI jobs web and python are green.
   2. Open the PR's Vercel preview and check the overview and one force page (map, charts, both
@@ -50,25 +50,31 @@ Public GitHub repo, deployed on Vercel Hobby.
 - Majors come as single PRs (except the next and react groups). A major of anything in the locked
   stack needs my approval before merging, and auto-fix is never used on a major.
 - Re-measure PageSpeed on the overview after any next, react or recharts bump (it is at 91).
-- Data refreshes stay local (see "Refresh to a newer archive" under Commands).
+- Data refreshes run in GitHub Actions (data-refresh job below). The laptop refresh under Commands
+  stays as a backup.
 - scripts/tests/test_repo_consistency.py fails when ARCHIVE_MONTH in scripts/ingest.py differs from
   latestMonth in data/meta.json, so an archive bump without the data refresh cannot pass CI.
 
-### Routine: new-archive check
-Runs monthly in the cloud. Steps:
-1. Read ARCHIVE_MONTH in scripts/ingest.py. For each later month up to the current one, send a
-   HEAD request to https://policeuk-data.s3.amazonaws.com/archive/YYYY-MM.zip.
-2. If none exists, or a claude/data-refresh-<month> branch already exists for the newest one,
-   change nothing and end with the report.
-3. Otherwise, on branch claude/data-refresh-<newest month>, set ARCHIVE_MONTH and ARCHIVE_SIZE
-   (the Content-Length) in scripts/ingest.py, and nothing else. Open a draft PR whose report
-   lists the local refresh steps as a checklist. Then stop; never return to that branch.
-- Its python check is red on purpose (the consistency test) until I refresh the data locally,
-  and the ruleset on main blocks merging it early. Say so in the report.
-- Only I push the refreshed data/ and public/geo/ to the claude/data-refresh-<month> branch, and
-  only after the routine's run has finished. Never while a cloud session is on that branch.
-- Never turn on auto-fix for a claude/data-refresh-* PR; its red python check is expected until I
-  refresh data locally.
+### Data-refresh job (.github/workflows/data-refresh.yml, rules approved 18 Dec 2026)
+1. Runs Mondays 02:00 UTC (9 AM Saigon) and on the Run workflow button. scripts/refresh.py finds the
+   newest archive after ARCHIVE_MONTH (HEAD requests) and jumps straight to it; with nothing new,
+   or if branch data/refresh-<month> already exists, it does nothing.
+2. Otherwise it downloads the archive on the runner (size must match Content-Length), sets
+   ARCHIVE_MONTH / ARCHIVE_SIZE and the README window, then runs ingest.py, npm run geo,
+   validate.py, pytest, npm test and npm run lint. The archive is never cached, uploaded or committed.
+3. It commits only scripts/ingest.py, README.md, data/*.json and public/geo/pfa.topo.json (refresh.py
+   guard), and stops if any data file is over 1 MB or any committed file over 5 MB.
+4. It opens a PR from data/refresh-<month> and starts ci.yml on that branch (PRs opened with
+   GITHUB_TOKEN don't start CI by themselves). If download, ingest or the map step fails, there is
+   no PR and GitHub emails me. If validate or a test fails, the PR is a draft that lists the failure.
+5. The PR lists force-months newly missing or incomplete; check /methodology still matches them.
+6. A PR that changes the job's code (workflow, refresh.py, ingest.py, validate.py, requirements.txt)
+   runs everything as a test and commits nothing.
+- It never merges. I check the Vercel preview (latest month, map, one force page, both themes),
+  then merge, which puts the data live.
+- Needs Settings > Actions > General > "Allow GitHub Actions to create and approve pull requests".
+- The data-refresh job is the one automation allowed to change data/ and public/geo/, and only on
+  its data/refresh-<month> branch. Cloud sessions still never edit them.
 
 ## Working in a cloud session (Linux, no data/raw)
 These rules apply to every cloud session, routine run and auto-fix run:
@@ -123,10 +129,10 @@ lib/           data loading + metrics (rates, deltas, ranks), pure + tested
 data/          generated JSON (committed)
 data/raw/      downloaded CSV/XLSX (gitignored)
 public/geo/    pfa.topo.json (committed)
-scripts/       ingest.py, validate.py, force_lookup.csv; tests/ (pytest: synthetic fixtures,
+scripts/       ingest.py, validate.py, refresh.py (data-refresh job), force_lookup.csv; tests/ (pytest: synthetic fixtures,
                plus one check that ARCHIVE_MONTH matches the committed data)
 docs/PLAN.md   phases + acceptance checks
-.github/       ci.yml (checks on PRs), dependabot.yml
+.github/       ci.yml (checks on PRs), data-refresh.yml (weekly data check), dependabot.yml
 
 ## Data sources (Open Government Licence v3.0; attribute in footer + /methodology)
 - Crime: data.police.uk monthly street-level CSVs, latest 12 available months
@@ -176,7 +182,7 @@ npm run geo                                     # data/raw/pfa.geojson → publi
 .venv\Scripts\python -m pytest                  # scripts/tests: ingest.py + validate.py on synthetic fixtures (no network, no data/raw)
 Never call bare `python` (two versions installed). Process CSVs file by file.
 
-Refresh to a newer archive (local only): set ARCHIVE_MONTH and ARCHIVE_SIZE in scripts/ingest.py,
+Refresh to a newer archive by hand (backup to the data-refresh job): set ARCHIVE_MONTH and ARCHIVE_SIZE in scripts/ingest.py,
 download the zip to data/raw/, run ingest.py → npm run geo → validate.py → npm test, check the
 "incomplete" list it prints, then commit data/ and public/geo/ together.
 
