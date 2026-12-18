@@ -1,0 +1,217 @@
+# Data refresh (approved by H, 18 Dec 2026). Replaces "data refreshes stay local"; the laptop
+# refresh in CLAUDE.md stays as a backup. Rule numbers below are the ones H approved.
+#
+# Rule 2: checks every Monday and on the Run workflow button; it downloads only when a newer
+#   police archive is posted, so a pull request arrives about once a month.
+# Rule 5: the 1.7 GB archive stays on this runner: no cache, no artifact, no commit.
+# Rule 6: it opens a pull request on data/refresh-YYYY-MM and never merges; H merges after
+#   checking the Vercel preview (rule 12).
+name: data-refresh
+
+on:
+  schedule:
+    - cron: "0 2 * * 1" # rule 2: Mondays 02:00 UTC = 9 AM in Saigon
+  workflow_dispatch:
+  # Rule 11: a pull request that changes the job's own code runs everything but commits nothing.
+  pull_request:
+    paths:
+      - .github/workflows/data-refresh.yml
+      - scripts/refresh.py
+      - scripts/ingest.py
+      - scripts/validate.py
+      - requirements.txt
+
+permissions:
+  contents: read
+
+concurrency:
+  group: data-refresh-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write # push the data/refresh-YYYY-MM branch (rule 6)
+      pull-requests: write # open its pull request (rule 6)
+      actions: write # start CI on that branch (rule 7)
+    env:
+      IS_TEST: ${{ github.event_name == 'pull_request' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+
+      # Rule 3: the newest archive after ARCHIVE_MONTH, jumping straight to it.
+      - name: Look for a newer police archive
+        id: find
+        run: |
+          if [ "$IS_TEST" = "true" ]; then
+            python scripts/refresh.py find --test
+          else
+            python scripts/refresh.py find
+          fi
+
+      # Rule 6: do nothing if the branch for that month already exists.
+      - name: Skip if this month already has a branch
+        id: gate
+        env:
+          MONTH: ${{ steps.find.outputs.month }}
+          NEW_DATA: ${{ steps.find.outputs.new_data }}
+        run: |
+          go=false
+          if [ "$IS_TEST" = "true" ]; then
+            go=true
+          elif [ "$NEW_DATA" != "true" ]; then
+            echo "::notice::No police archive newer than $MONTH. Nothing to do."
+          elif git ls-remote --exit-code --heads "https://github.com/${GITHUB_REPOSITORY}.git" "data/refresh-${MONTH}" > /dev/null; then
+            echo "::notice::Branch data/refresh-${MONTH} already exists. Nothing to do."
+          else
+            go=true
+          fi
+          echo "go=$go" >> "$GITHUB_OUTPUT"
+
+      - if: steps.gate.outputs.go == 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: package.json # engines.node
+          cache: npm
+
+      - name: Install
+        if: steps.gate.outputs.go == 'true'
+        run: |
+          python -m pip install -r requirements-dev.txt
+          npm ci
+
+      - name: Point ingest.py and the README at the new archive
+        if: steps.gate.outputs.go == 'true'
+        env:
+          MONTH: ${{ steps.find.outputs.month }}
+          SIZE: ${{ steps.find.outputs.size }}
+        run: |
+          cp data/meta.json "$RUNNER_TEMP/old-meta.json"
+          python scripts/refresh.py bump --month "$MONTH" --size "$SIZE"
+
+      # Rule 3: the download must be whole and match the listed size (ingest.py checks it again).
+      - name: Download the archive (stays on this runner)
+        if: steps.gate.outputs.go == 'true'
+        env:
+          MONTH: ${{ steps.find.outputs.month }}
+          SIZE: ${{ steps.find.outputs.size }}
+        run: |
+          mkdir -p data/raw
+          curl -fsSL --retry 3 --retry-delay 30 -o "data/raw/${MONTH}.zip" \
+            "https://policeuk-data.s3.amazonaws.com/archive/${MONTH}.zip"
+          got=$(stat -c %s "data/raw/${MONTH}.zip")
+          if [ "$got" != "$SIZE" ]; then
+            echo "::error::Archive ${MONTH}.zip is ${got} bytes, expected ${SIZE}."
+            exit 1
+          fi
+
+      # Rules 4 and 8: a failure here stops the job with no pull request (GitHub emails H).
+      - name: Ingest (crime archive, ONS population, boundaries)
+        if: steps.gate.outputs.go == 'true'
+        run: python scripts/ingest.py
+
+      - name: Map file
+        if: steps.gate.outputs.go == 'true'
+        run: npm run geo
+
+      # Rules 4 and 8: a failure here still opens a pull request, as a draft that lists it.
+      - name: validate.py
+        id: validate
+        if: steps.gate.outputs.go == 'true'
+        continue-on-error: true
+        run: python scripts/validate.py
+
+      - name: pytest
+        id: pytest
+        if: steps.gate.outputs.go == 'true'
+        continue-on-error: true
+        run: python -m pytest
+
+      - name: npm test
+        id: npmtest
+        if: steps.gate.outputs.go == 'true'
+        continue-on-error: true
+        run: npm test
+
+      - name: npm run lint
+        id: lint
+        if: steps.gate.outputs.go == 'true'
+        continue-on-error: true
+        run: npm run lint
+
+      # Rule 10: any data file over 1 MB, or any committed file over 5 MB, stops the job.
+      # Rule 5: so does a change to any file outside the allowlist in refresh.py.
+      - name: Size limits and allowed files
+        if: steps.gate.outputs.go == 'true'
+        run: |
+          python scripts/refresh.py sizes
+          python scripts/refresh.py guard
+          git status --short
+
+      # Rule 9: the report lists force-months newly missing or incomplete.
+      - name: Report
+        id: report
+        if: steps.gate.outputs.go == 'true'
+        env:
+          SIZE: ${{ steps.find.outputs.size }}
+          TRIGGER: ${{ github.event_name }}
+          C_VALIDATE: ${{ steps.validate.outcome }}
+          C_PYTEST: ${{ steps.pytest.outcome }}
+          C_NPMTEST: ${{ steps.npmtest.outcome }}
+          C_LINT: ${{ steps.lint.outcome }}
+        run: |
+          r() { [ "$1" = "success" ] && echo pass || echo fail; }
+          python scripts/refresh.py report --old-meta "$RUNNER_TEMP/old-meta.json" \
+            --trigger "$TRIGGER" --size "$SIZE" --checks \
+            "python3 scripts/validate.py=$(r "$C_VALIDATE")" \
+            "pytest=$(r "$C_PYTEST")" \
+            "npm test=$(r "$C_NPMTEST")" \
+            "npm run lint=$(r "$C_LINT")" \
+            "npm run build=not run (Vercel builds the preview)" > "$RUNNER_TEMP/body.md"
+          cat "$RUNNER_TEMP/body.md" >> "$GITHUB_STEP_SUMMARY"
+          cat "$RUNNER_TEMP/body.md"
+          # One line per result as an annotation, readable from the check run.
+          grep -E '^\| [^-]' "$RUNNER_TEMP/body.md" | grep -v '^| Check' | sed 's/^/::notice title=check::/'
+          grep -E '^- (Data window|Incomplete|No data|No missing)' "$RUNNER_TEMP/body.md" | sed 's/^- /::notice title=data::/'
+          failed=false
+          for c in "$C_VALIDATE" "$C_PYTEST" "$C_NPMTEST" "$C_LINT"; do
+            [ "$c" = "success" ] || failed=true
+          done
+          echo "failed=$failed" >> "$GITHUB_OUTPUT"
+
+      - name: Open the pull request and start CI (rules 6 to 8)
+        if: steps.gate.outputs.go == 'true' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MONTH: ${{ steps.find.outputs.month }}
+          FAILED: ${{ steps.report.outputs.failed }}
+        run: |
+          branch="data/refresh-${MONTH}"
+          remote="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add scripts/ingest.py README.md data/counts.json data/forces.json data/meta.json \
+            data/reference.json public/geo/pfa.topo.json
+          python scripts/refresh.py guard
+          git commit -m "Data refresh: police archive ${MONTH}"
+          git push "$remote" "HEAD:refs/heads/${branch}"
+          draft=""
+          title="Data refresh: police archive ${MONTH}"
+          if [ "$FAILED" = "true" ]; then
+            draft="--draft"
+            title="${title} (checks failed)"
+          fi
+          gh pr create --base main --head "$branch" $draft --title "$title" --body-file "$RUNNER_TEMP/body.md"
+          # Pull requests opened with this token don't start CI, so start the required checks here.
+          gh workflow run ci.yml --ref "$branch"
