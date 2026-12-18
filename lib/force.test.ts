@@ -62,13 +62,10 @@ describe("buildForceModel", () => {
     }
   });
 
-  it("knows the last month a force published", () => {
-    expect(buildForceModel(ds, "greater-manchester")?.latestAvailable).toBeNull();
-    expect(buildForceModel(ds, "west-yorkshire")?.latestAvailable).toBe(ds.meta.latestMonth);
-    const model = buildForceModel(ds, "gloucestershire");
-    const firstMissing = ds.meta.months.find((m) => ds.meta.missing[m]?.includes("gloucestershire"));
-    expect(firstMissing).toBeDefined();
-    expect(model?.latestAvailable).toBe(ds.meta.months[ds.meta.months.indexOf(firstMissing as string) - 1]);
+  // Derived from meta.missing, so it holds for any data window (the data-refresh job moves it).
+  it.each(ds.forces.map((f) => f.id))("%s knows the last month it published", (id) => {
+    const published = ds.meta.months.filter((m) => !ds.meta.missing[m]?.includes(id));
+    expect(buildForceModel(ds, id)?.latestAvailable).toBe(published.at(-1) ?? null);
   });
 });
 
