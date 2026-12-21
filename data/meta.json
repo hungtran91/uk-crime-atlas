@@ -1,8 +1,5 @@
 {
   "months": [
-    "2025-08",
-    "2025-09",
-    "2025-10",
     "2025-11",
     "2025-12",
     "2026-01",
@@ -11,24 +8,18 @@
     "2026-04",
     "2026-05",
     "2026-06",
-    "2026-07"
+    "2026-07",
+    "2026-08",
+    "2026-09",
+    "2026-10"
   ],
-  "latestMonth": "2026-07",
-  "generatedAt": "2026-10-11T03:31:37Z",
+  "latestMonth": "2026-10",
+  "generatedAt": "2026-12-21T08:37:25Z",
   "populationYear": 2024,
   "excludedCategories": [
     "Anti-social behaviour"
   ],
   "missing": {
-    "2025-08": [
-      "greater-manchester"
-    ],
-    "2025-09": [
-      "greater-manchester"
-    ],
-    "2025-10": [
-      "greater-manchester"
-    ],
     "2025-11": [
       "greater-manchester"
     ],
@@ -40,29 +31,33 @@
       "northumbria"
     ],
     "2026-02": [
-      "gloucestershire",
       "greater-manchester"
     ],
     "2026-03": [
-      "gloucestershire",
       "greater-manchester"
     ],
     "2026-04": [
-      "gloucestershire",
       "greater-manchester"
     ],
     "2026-05": [
-      "gloucestershire",
       "greater-manchester"
     ],
     "2026-06": [
-      "gloucestershire",
       "greater-manchester"
     ],
     "2026-07": [
-      "gloucestershire",
+      "greater-manchester"
+    ],
+    "2026-08": [
+      "greater-manchester"
+    ],
+    "2026-09": [
+      "greater-manchester"
+    ],
+    "2026-10": [
       "greater-manchester",
-      "north-yorkshire"
+      "nottinghamshire",
+      "south-wales"
     ]
   },
   "incompleteThreshold": 0.5,
@@ -71,7 +66,7 @@
       {
         "forceId": "northumbria",
         "count": 2719,
-        "medianCount": 11003.5
+        "medianCount": 10863.5
       }
     ]
   }
