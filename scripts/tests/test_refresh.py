@@ -134,3 +134,11 @@ def test_report_marks_failures():
     assert "1,732,978,348 bytes" in body
     for heading in ("### What changed", "### Checks", "### Skipped or failed", "### Verify"):
         assert heading in body
+
+
+def test_report_not_run_is_not_a_failure():
+    checks = {"pytest": "pass", "npm run build": "not run (Vercel builds the preview)"}
+    body = refresh.build_report(OLD, NEW, checks, "schedule", 1_732_978_348)
+    assert "| npm run build | not run (Vercel builds the preview) |" in body
+    assert "npm run build failed" not in body
+    assert "### Skipped or failed\n- Nothing.\n" in body
