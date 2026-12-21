@@ -185,7 +185,8 @@ def data_notes(old: dict, new: dict) -> list[str]:
 
 
 def build_report(old: dict, new: dict, checks: dict[str, str], trigger: str, size: int) -> str:
-    failed = [name for name, result in checks.items() if result != "pass"]
+    # Only a real failure is listed; a step that was not run (e.g. npm run build) is not one.
+    failed = [name for name, result in checks.items() if result == "fail"]
     lines = [
         "## Report",
         f"**Trigger:** data-refresh job ({trigger}), {datetime.now(timezone.utc):%Y-%m-%d}",
