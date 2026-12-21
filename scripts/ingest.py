@@ -26,9 +26,9 @@ RAW = ROOT / "data" / "raw"
 OUT = ROOT / "data"
 LOOKUP = ROOT / "scripts" / "force_lookup.csv"
 
-ARCHIVE_MONTH = "2026-07"
+ARCHIVE_MONTH = "2026-10"
 ARCHIVE_URL = f"https://policeuk-data.s3.amazonaws.com/archive/{ARCHIVE_MONTH}.zip"
-ARCHIVE_SIZE = 1_733_868_300
+ARCHIVE_SIZE = 1_732_978_348
 ARCHIVE_PATH = RAW / f"{ARCHIVE_MONTH}.zip"
 
 POP_YEAR = 2024

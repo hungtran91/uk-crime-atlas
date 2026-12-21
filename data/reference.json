@@ -1,22 +1,7 @@
 {
-  "generatedFrom": "2026-10-11T03:31:37Z",
-  "latestMonth": "2026-07",
+  "generatedFrom": "2026-12-21T08:37:25Z",
+  "latestMonth": "2026-10",
   "national": [
-    {
-      "month": "2025-08",
-      "rate": 7.122061870552687,
-      "reporting": 42
-    },
-    {
-      "month": "2025-09",
-      "rate": 6.733623803846651,
-      "reporting": 42
-    },
-    {
-      "month": "2025-10",
-      "rate": 6.965574342562747,
-      "reporting": 42
-    },
     {
       "month": "2025-11",
       "rate": 6.729967155817325,
@@ -34,57 +19,51 @@
     },
     {
       "month": "2026-02",
-      "rate": 6.140607330371827,
-      "reporting": 41
+      "rate": 6.124273173173511,
+      "reporting": 42
     },
     {
       "month": "2026-03",
-      "rate": 6.9949169446726875,
-      "reporting": 41
+      "rate": 6.956203119008519,
+      "reporting": 42
     },
     {
       "month": "2026-04",
-      "rate": 6.819028153182485,
-      "reporting": 41
+      "rate": 6.766278521131803,
+      "reporting": 42
     },
     {
       "month": "2026-05",
-      "rate": 7.153086110259633,
-      "reporting": 41
+      "rate": 7.132079385386517,
+      "reporting": 42
     },
     {
       "month": "2026-06",
-      "rate": 7.22604623982829,
-      "reporting": 41
+      "rate": 7.2055865146086155,
+      "reporting": 42
     },
     {
       "month": "2026-07",
-      "rate": 7.730329802348049,
+      "rate": 7.660031330160315,
+      "reporting": 42
+    },
+    {
+      "month": "2026-08",
+      "rate": 7.187711458428045,
+      "reporting": 42
+    },
+    {
+      "month": "2026-09",
+      "rate": 6.8917270600355955,
+      "reporting": 42
+    },
+    {
+      "month": "2026-10",
+      "rate": 6.958848717264126,
       "reporting": 40
     }
   ],
   "monthOverMonth": [
-    {
-      "month": "2025-09",
-      "prevMonth": "2025-08",
-      "forces": 42,
-      "pct": -0.05454011405209713,
-      "ratePoints": -0.3884380667060361
-    },
-    {
-      "month": "2025-10",
-      "prevMonth": "2025-09",
-      "forces": 42,
-      "pct": 0.03444661381047043,
-      "ratePoints": 0.23195053871609606
-    },
-    {
-      "month": "2025-11",
-      "prevMonth": "2025-10",
-      "forces": 42,
-      "pct": -0.03382451685365828,
-      "ratePoints": -0.23560718674542258
-    },
     {
       "month": "2025-12",
       "prevMonth": "2025-11",
@@ -102,44 +81,65 @@
     {
       "month": "2026-02",
       "prevMonth": "2026-01",
-      "forces": 40,
-      "pct": -0.04308875823940994,
-      "ratePoints": -0.27779235406571345
+      "forces": 41,
+      "pct": -0.04355920290268045,
+      "ratePoints": -0.2801847092952281
     },
     {
       "month": "2026-03",
       "prevMonth": "2026-02",
-      "forces": 41,
-      "pct": 0.1391246123287173,
-      "ratePoints": 0.8543096143008606
+      "forces": 42,
+      "pct": 0.13584141698302354,
+      "ratePoints": 0.8319299458350082
     },
     {
       "month": "2026-04",
       "prevMonth": "2026-03",
-      "forces": 41,
-      "pct": -0.02514522944038089,
-      "ratePoints": -0.17588879149020276
+      "forces": 42,
+      "pct": -0.027302911462968593,
+      "ratePoints": -0.18992459787671567
     },
     {
       "month": "2026-05",
       "prevMonth": "2026-04",
-      "forces": 41,
-      "pct": 0.04898908606518093,
-      "ratePoints": 0.3340579570771478
+      "forces": 42,
+      "pct": 0.05406234211498684,
+      "ratePoints": 0.36580086425471414
     },
     {
       "month": "2026-06",
       "prevMonth": "2026-05",
-      "forces": 41,
-      "pct": 0.010199811444183693,
-      "ratePoints": 0.07296012956865727
+      "forces": 42,
+      "pct": 0.010306549499815132,
+      "ratePoints": 0.07350712922209812
     },
     {
       "month": "2026-07",
       "prevMonth": "2026-06",
+      "forces": 42,
+      "pct": 0.06306840041825312,
+      "ratePoints": 0.4544448155516996
+    },
+    {
+      "month": "2026-08",
+      "prevMonth": "2026-07",
+      "forces": 42,
+      "pct": -0.06166030547062862,
+      "ratePoints": -0.4723198717322701
+    },
+    {
+      "month": "2026-09",
+      "prevMonth": "2026-08",
+      "forces": 42,
+      "pct": -0.0411792265318871,
+      "ratePoints": -0.2959843983924495
+    },
+    {
+      "month": "2026-10",
+      "prevMonth": "2026-09",
       "forces": 40,
-      "pct": 0.06505279361185279,
-      "ratePoints": 0.4721639642653912
+      "pct": 0.013128638395572656,
+      "ratePoints": 0.09017631621107558
     }
   ],
   "latestRanks": {
@@ -147,34 +147,34 @@
     "top": [
       {
         "forceId": "city-of-london",
-        "rate": 48.243001786777846,
+        "rate": 51.88273443187082,
         "rank": 1
       },
       {
         "forceId": "cleveland",
-        "rate": 12.618906039452405,
+        "rate": 11.457953358684408,
         "rank": 2
       },
       {
-        "forceId": "west-midlands",
-        "rate": 9.89888378633375,
+        "forceId": "south-yorkshire",
+        "rate": 9.038020498761728,
         "rank": 3
       }
     ],
     "bottom": [
       {
-        "forceId": "surrey",
-        "rate": 5.471513611911754,
+        "forceId": "dorset",
+        "rate": 4.680103240148502,
         "rank": 38
       },
       {
-        "forceId": "dorset",
-        "rate": 5.438632944221781,
+        "forceId": "suffolk",
+        "rate": 4.521571904440298,
         "rank": 39
       },
       {
         "forceId": "wiltshire",
-        "rate": 4.9558675048040906,
+        "rate": 4.363091554571215,
         "rank": 40
       }
     ]
@@ -184,7 +184,7 @@
       "forceId": "northumbria",
       "month": "2026-01",
       "count": 2719,
-      "medianCount": 11003.5
+      "medianCount": 10863.5
     }
   ]
 }

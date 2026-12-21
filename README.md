@@ -33,7 +33,7 @@ a national choropleth map and a detail page per force, with every figure shown a
 
 | Data | Source |
 | --- | --- |
-| Crime | [data.police.uk](https://data.police.uk/data/) monthly street-level crime CSVs, latest 12 months in the archive (currently Aug 2025 – Jul 2026) |
+| Crime | [data.police.uk](https://data.police.uk/data/) monthly street-level crime CSVs, latest 12 months in the archive (currently Nov 2025 – Oct 2026) |
 | Population | [Office for National Statistics](https://www.ons.gov.uk/) population estimates for police force areas, mid-2024 |
 | Boundaries | ONS Police Force Areas (December 2024), generalised (BGC), converted to TopoJSON |
 
