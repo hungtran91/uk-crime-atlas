@@ -5,34 +5,39 @@ Portfolio dashboard of police-recorded crime for the 43 territorial forces of
 England & Wales: national choropleth + force detail, rates per 1,000 residents.
 Public GitHub repo, deployed on Vercel Hobby.
 
-## Current status (updated 2026-11-14)
+## Current status (updated 2026-12-23)
 - SHIPPED. Phases 1–5 in docs/PLAN.md are complete; every acceptance check passed.
   Live: https://uk-crime-atlas.vercel.app/ (Vercel deploys main automatically on push).
-  Repo is public (MIT code, OGL v3.0 data). 202 Vitest tests and 42 pytest tests pass.
-- Phase 6 (maintenance) is approved and built on branch chore/stage-6-maintenance: CI,
-  Dependabot, the consistency test and the rules below. Its acceptance checks in docs/PLAN.md
-  are open until the PR is merged and the repo settings are done.
-- Data window: Aug 2025 – Jul 2026, from the pinned archive data/raw/2026-07.zip
-  (ARCHIVE_MONTH / ARCHIVE_SIZE constants in scripts/ingest.py). Newer archives exist.
+  Repo is public (MIT code, OGL v3.0 data). All Vitest and pytest tests pass; the latest CI run
+  shows the counts.
+- Phase 6 (maintenance) is merged (PR #2, 14 Nov 2026): CI, Dependabot, the consistency test and
+  the rules below. The data-refresh job (PR #18, 18 Dec 2026) replaced its new-archive routine.
+  Its acceptance checks in docs/PLAN.md have not been ticked yet.
+- Data window: the 12 months listed in data/meta.json (months, latestMonth), from the archive pinned
+  by the ARCHIVE_MONTH / ARCHIVE_SIZE constants in scripts/ingest.py. The data-refresh job moves both.
 - No phase is approved beyond Phase 6. Any new work needs a plan and my approval first.
 
 ## Known issues and limits (none block the live site)
-- Overview mobile performance is 91 on PageSpeed Insights, so there is little headroom over 90.
-  The overview HTML (~730 KB raw) carries all 12 months. If it drops below 90, ship one month
-  and load the others on demand. That is a design change, so plan it with me first.
+- Overview mobile performance was 97 on PageSpeed Insights on 15 Nov 2026 (91 on 11 Oct, before the
+  next and react bumps). The overview HTML (~730 KB raw) carries all 12 months. If it drops below
+  90, ship one month and load the others on demand. That is a design change, so plan it with me first.
 - Force page accessibility is 96: the rank-plot dots are small, overlapping tap targets
   (by design). The force dropdown does the same job.
 - A deep link to a non-latest month (?month=…) paints the latest month briefly, then switches,
   because static pages cannot read search params on the server.
 - Nav links, the breadcrumb and the highest-rate link have prefetch off (keeps the overview payload
   from loading on every page), so the first click is slightly slower.
-- npm audit: 0 production warnings; 5 high dev-only warnings (braces chain under
-  eslint-config-next, no fixed version). Never run `npm audit fix --force`; it downgrades
+- npm audit changes from week to week, so run it for the current list (`npm audit --omit=dev` for
+  production only). On 23 Dec 2026: 2 production warnings (es-toolkit under recharts, high; semver
+  under next, moderate) and 10 dev-only (2 critical: vite, cross-spawn), all with fixed versions
+  available. Never run `npm audit fix --force`; it downgrades
   eslint-config-next and breaks linting.
-- Data caveats, all explained on /methodology: Greater Manchester published nothing in the window
-  (the data.police.uk changelog gives no reason); Northumbria Jan 2026 is excluded as incomplete;
-  Northumbria Feb 2026 (70% of its median) is kept but listed as "low but kept"; rates are not
-  adjusted for days in the month.
+- Data caveats, all explained on /methodology, which builds its lists from the data: force-months
+  with no data (meta.missing in data/meta.json; Greater Manchester in every month so far; the
+  data.police.uk changelog, read 22 Dec 2026, says no data is available and that the force is moving
+  to a new IT system, which /methodology does not say yet); months excluded as incomplete
+  (meta.incomplete); months kept although below 80% of the force's median ("low but kept"); rates are
+  not adjusted for days in the month.
 - Claude in Chrome's window is hidden on the dev machine, so resize and layout checks must use
   headless Chrome. Claude in Chrome is fine for clicking through pages and reading the console.
 - Screenshots in docs/screenshots/ are the README's; retake all five if the UI changes visibly.
@@ -49,7 +54,7 @@ Public GitHub repo, deployed on Vercel Hobby.
      any version goes down.
 - Majors come as single PRs (except the next and react groups). A major of anything in the locked
   stack needs my approval before merging, and auto-fix is never used on a major.
-- Re-measure PageSpeed on the overview after any next, react or recharts bump (it is at 91).
+- Re-measure PageSpeed on the overview after any next, react or recharts bump (last figure under Known issues).
 - Data refreshes run in GitHub Actions (data-refresh job below). The laptop refresh under Commands
   stays as a backup.
 - scripts/tests/test_repo_consistency.py fails when ARCHIVE_MONTH in scripts/ingest.py differs from
@@ -103,13 +108,15 @@ These rules apply to every cloud session, routine run and auto-fix run:
 ```
 
 Environment notes:
-- `npm ci`, `npm test` and `npm run lint` work. `npm run build` FAILS in the sandbox because
-  next/font cannot reach fonts.googleapis.com. That is a network limit, not a bug (Vercel builds
-  fine), so don't "fix" it by changing the fonts. Rely on test + lint here and check the Vercel build.
+- `npm ci`, `npm test` and `npm run lint` work. `npm run build` needs fonts.googleapis.com
+  (next/font). It passed in a cloud session on 23 Dec 2026, but fails wherever the sandbox cannot
+  reach that site. That is a network limit, not a bug (Vercel builds fine), so don't "fix" it by
+  changing the fonts. Rely on test + lint here and check the Vercel build.
 - The sandbox may have a different Node version than engines (24.x). Tests still pass.
 - `python3 scripts/validate.py` works without data/raw (it only reads data/ and public/geo/).
-  `ingest.py`, `npm run geo` and `validate.py --spot` need data/raw/, which only exists on my
-  laptop (the archive is 1.6 GB), so data refreshes are done locally.
+  `ingest.py`, `npm run geo` and `validate.py --spot` need data/raw/ (the archive alone is about
+  1.7 GB), which cloud sessions don't have. Data refreshes run in the data-refresh job, which
+  downloads the archive on its own GitHub runner.
 - Linux equivalents of the Windows commands below: `.venv/bin/python` instead of
   `.venv\Scripts\python`, and `python3 -m venv .venv` instead of `py -3.14 -m venv .venv`.
 
@@ -130,7 +137,7 @@ data/          generated JSON (committed)
 data/raw/      downloaded CSV/XLSX (gitignored)
 public/geo/    pfa.topo.json (committed)
 scripts/       ingest.py, validate.py, refresh.py (data-refresh job), force_lookup.csv; tests/ (pytest: synthetic fixtures,
-               plus one check that ARCHIVE_MONTH matches the committed data)
+               plus checks that ARCHIVE_MONTH and the README window match the committed data)
 docs/PLAN.md   phases + acceptance checks
 .github/       ci.yml (checks on PRs), data-refresh.yml (weekly data check), dependabot.yml
 
@@ -173,13 +180,13 @@ public/geo/pfa.topo.json  object "pfa"; each feature has properties.id = forceId
 npm run dev | build | lint | test
 py -3.14 -m venv .venv                          # once; fall back to py -3.11 if a dep fails
 .venv\Scripts\python -m pip install -r requirements.txt
-# first download data/raw/2026-07.zip manually (ingest.py prints the URL if missing)
+# first download data/raw/<ARCHIVE_MONTH>.zip manually (ingest.py prints the URL if missing)
 .venv\Scripts\python scripts\ingest.py          # download ONS files + aggregate → data/, data/raw/pfa.geojson
 npm run geo                                     # data/raw/pfa.geojson → public/geo/pfa.topo.json (mapshaper)
 .venv\Scripts\python scripts\validate.py        # sanity checks; non-zero exit on failure; writes data/reference.json
 .venv\Scripts\python scripts\validate.py --spot kent 2026-06   # compare one force-month with its raw CSV
 .venv\Scripts\python -m pip install -r requirements-dev.txt     # once; adds pytest
-.venv\Scripts\python -m pytest                  # scripts/tests: ingest.py + validate.py on synthetic fixtures (no network, no data/raw)
+.venv\Scripts\python -m pytest                  # scripts/tests: ingest.py, validate.py + refresh.py on synthetic fixtures (no network, no data/raw)
 Never call bare `python` (two versions installed). Process CSVs file by file.
 
 Refresh to a newer archive by hand (backup to the data-refresh job): set ARCHIVE_MONTH and ARCHIVE_SIZE in scripts/ingest.py,
@@ -201,7 +208,7 @@ download the zip to data/raw/, run ingest.py → npm run geo → validate.py →
 ## Don'ts
 - Don't start the next phase (or any new work) without my approval
 - Don't push to main; every change goes through a PR (main deploys straight to the live site,
-  and a ruleset on main enforces this once it is set up)
+  and the protect-main ruleset enforces this)
 - Don't import design/data/*; don't hardcode numbers from the mock
 - Don't add dependencies not listed here without asking
 - Don't commit data/raw or any file > 5 MB
