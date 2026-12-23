@@ -23,6 +23,8 @@ export const metadata: Metadata = {
 const LOW_SHARE = 0.8;
 
 const CHANGELOG_URL = "https://data.police.uk/changelog/";
+/** The changelog notes on this page are written by hand: reread the changelog when changing them. */
+const CHANGELOG_READ = "23 Dec 2026";
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
@@ -198,9 +200,15 @@ export default function MethodologyPage() {
             <p>
               {neverPublished.map((f) => name(f.id)).join(", ")} published no street-level crime data in any month of
               this window, so {neverPublished.length === 1 ? "it always shows" : "they always show"} as “no data”.
-              The <a href={CHANGELOG_URL}>data.police.uk changelog</a> lists Greater Manchester Police under known
-              issues as having no crime data available and records its crime data as not provided for each month; it
-              does not give a reason, so none is given here.
+            </p>
+          )}
+          {neverPublished.some((f) => f.id === "greater-manchester") && (
+            <p>
+              The <a href={CHANGELOG_URL}>data.police.uk changelog</a> (read {CHANGELOG_READ}) records Greater Manchester
+              Police’s crime data as not provided for each of these months. Under known issues it says that no crime
+              data is currently available and that the force “is progressing towards a new IT system and data processes
+              which will support provision of data to police.uk in the future”. It does not state outright what caused
+              the gap, so no cause is given here.
             </p>
           )}
         </Section>
@@ -287,8 +295,9 @@ export default function MethodologyPage() {
           )}
           {northumbriaFebLow && (
             <p>
-              The <a href={CHANGELOG_URL}>data.police.uk changelog</a> lists Northumbria’s crime data for Feb 2026 as
-              not provided, although the archive contains a file for that month, so it may also be partial.
+              The <a href={CHANGELOG_URL}>data.police.uk changelog</a> (read {CHANGELOG_READ}) first listed
+              Northumbria’s crime data for Feb 2026 as not provided, then listed a refresh of it under March 2026. It
+              does not say whether the refreshed data is complete, so that month may still be partial.
             </p>
           )}
         </Section>
