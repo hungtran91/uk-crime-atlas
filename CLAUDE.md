@@ -34,8 +34,8 @@ Public GitHub repo, deployed on Vercel Hobby.
   eslint-config-next and breaks linting.
 - Data caveats, all explained on /methodology, which builds its lists from the data: force-months
   with no data (meta.missing in data/meta.json; Greater Manchester in every month so far; the
-  data.police.uk changelog, read 22 Dec 2026, says no data is available and that the force is moving
-  to a new IT system, which /methodology does not say yet); months excluded as incomplete
+  data.police.uk changelog, read 23 Dec 2026, says no data is available and that the force is moving
+  to a new IT system; /methodology quotes it without calling it the cause); months excluded as incomplete
   (meta.incomplete); months kept although below 80% of the force's median ("low but kept"); rates are
   not adjusted for days in the month.
 - Claude in Chrome's window is hidden on the dev machine, so resize and layout checks must use
